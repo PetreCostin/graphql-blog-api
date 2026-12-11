@@ -1,0 +1,81 @@
+type Query {
+  "The logged-in user, or null."
+  me: User
+  user(id: ID!): User
+  post(id: ID!): Post
+  "Newest first. Relay-style cursor pagination."
+  posts(first: Int = 10, after: String, authorId: ID): PostConnection!
+}
+
+type Mutation {
+  signUp(input: SignUpInput!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  createPost(input: CreatePostInput!): Post!
+  deletePost(id: ID!): ID!
+  addComment(postId: ID!, body: String!): Comment!
+  toggleLike(postId: ID!): Post!
+}
+
+type Subscription {
+  "New comments on a post, streamed over Server-Sent Events."
+  commentAdded(postId: ID!): Comment!
+}
+
+type User {
+  id: ID!
+  name: String!
+  "Only visible to the user themselves."
+  email: String
+  posts(first: Int = 10, after: String): PostConnection!
+}
+
+type Post {
+  id: ID!
+  title: String!
+  body: String!
+  createdAt: String!
+  author: User!
+  comments: [Comment!]!
+  likeCount: Int!
+  likedByMe: Boolean!
+}
+
+type Comment {
+  id: ID!
+  body: String!
+  createdAt: String!
+  author: User!
+  post: Post!
+}
+
+type PostConnection {
+  edges: [PostEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PostEdge {
+  cursor: String!
+  node: Post!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+input SignUpInput {
+  name: String!
+  email: String!
+  password: String!
+}
+
+input CreatePostInput {
+  title: String!
+  body: String!
+}
